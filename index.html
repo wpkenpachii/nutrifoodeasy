@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitCalc — Marmitas</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F0EEE6;
+  --surface: #FAFAF6;
+  --surface2: #E8E6DC;
+  --surface3: #DDDBD0;
+  --border: rgba(0,0,0,0.10);
+  --border2: rgba(0,0,0,0.18);
+  --text: #18180F;
+  --text2: #5C5A4A;
+  --text3: #9B9880;
+  --green: #1E4D0F;
+  --green2: #2E7018;
+  --green-light: #EAF2E3;
+  --green-mid: #C4DDB0;
+  --red: #7A1A1A;
+  --red-bg: #FAEAEA;
+  --amber: #6B4200;
+  --amber-bg: #FFF0D0;
+  --r: 14px;
+  --rs: 8px;
+  --rl: 22px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+}
+
+header {
+  background: var(--green);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.logo {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+.logo em { color: var(--green-mid); font-style: italic; }
+.logo-tag {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 10px;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 200;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bnav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 4px 8px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text3);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  letter-spacing: 0.02em;
+  transition: color 0.15s;
+}
+.bnav-btn.active { color: var(--green2); }
+.bnav-icon { font-size: 19px; line-height: 1; }
+
+main { padding: 20px 16px 100px; }
+.page { display: none; animation: fadeIn 0.2s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.page-head { margin-bottom: 22px; }
+.page-title {
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+  color: var(--text);
+}
+.page-sub { font-size: 13px; color: var(--text3); margin-top: 4px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--rl);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+
+label.field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 5px;
+}
+input[type="text"],
+input[type="number"],
+select {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--rs);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+  -moz-appearance: textfield;
+}
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button { -webkit-appearance: none; }
+input:focus, select:focus {
+  border-color: var(--green2);
+  background: var(--green-light);
+}
+.field { margin-bottom: 12px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+.btn {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 10px 18px;
+  border-radius: var(--rs);
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.01em;
+}
+.btn-primary { background: var(--green); color: #fff; }
+.btn-primary:hover { background: var(--green2); }
+.btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--text2); }
+.btn-ghost:hover { background: var(--surface2); }
+.btn-del { background: transparent; border: none; color: var(--text3); font-size: 18px; cursor: pointer; padding: 4px 8px; border-radius: 6px; line-height: 1; }
+.btn-del:hover { background: var(--red-bg); color: var(--red); }
+.btn-full { width: 100%; justify-content: center; }
+
+.ing-list { display: flex; flex-direction: column; gap: 8px; }
+.ing-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: start;
+}
+.ing-name { font-weight: 600; font-size: 14px; color: var(--text); margin-bottom: 4px; }
+.ing-macros { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.macro-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-weight: 500;
+}
+.pill-p { background: #FFE0E0; color: #7A1A1A; }
+.pill-c { background: #FFF0CC; color: #6B4200; }
+.pill-g { background: #E0F0FF; color: #1A407A; }
+.pill-kcal { background: var(--surface2); color: var(--text2); }
+.ing-price { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--green2); font-weight: 500; }
+
+.cost-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cost-row:last-of-type { border-bottom: none; }
+.cost-name { flex: 1; font-size: 14px; color: var(--text); }
+.cost-unit { font-size: 11px; color: var(--text3); }
+.cost-input-wrap { display: flex; align-items: center; gap: 4px; }
+.cost-prefix { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text3); }
+.cost-input { width: 88px !important; text-align: right; font-family: 'DM Mono', monospace; }
+
+.slider-block { margin-bottom: 16px; }
+.slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.slider-label { font-size: 13px; color: var(--text2); font-weight: 500; }
+.slider-value { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; color: var(--green2); }
+input[type="range"] {
+  width: 100%;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--surface3);
+  border-radius: 2px;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--green);
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.result-card { border-radius: var(--r); padding: 14px; background: var(--surface2); }
+.result-card.highlight { background: var(--green-light); border: 1px solid var(--green-mid); }
+.result-card.warn { background: var(--amber-bg); }
+.result-card.danger { background: var(--red-bg); }
+.result-label { font-size: 11px; color: var(--text3); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+.result-value { font-family: 'Fraunces', serif; font-size: 24px; letter-spacing: -0.5px; color: var(--text); }
+.result-card.highlight .result-value { color: var(--green); }
+.result-card.warn .result-value { color: var(--amber); }
+.result-card.danger .result-value { color: var(--red); }
+
+.bar-chart { display: flex; flex-direction: column; gap: 10px; }
+.bar-label-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.bar-track { background: var(--surface3); border-radius: 4px; height: 18px; overflow: hidden; }
+.bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: #fff;
+  transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  min-width: 0;
+}
+
+.breakdown { width: 100%; }
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  gap: 8px;
+}
+.breakdown-row:last-child { border-bottom: none; font-weight: 600; font-size: 14px; }
+.bd-label { color: var(--text2); flex: 1; }
+.bd-value { font-family: 'DM Mono', monospace; color: var(--text); white-space: nowrap; }
+
+.fase-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.fase-btn {
+  padding: 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.fase-btn.active { border-color: var(--green2); background: var(--green-light); }
+.fase-btn-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.fase-btn.active .fase-btn-title { color: var(--green); }
+.fase-btn-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+.tag-ok { background: var(--green-light); color: var(--green); }
+.tag-warn { background: var(--amber-bg); color: var(--amber); }
+.tag-bad { background: var(--red-bg); color: var(--red); }
+
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 500;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: var(--rl) var(--rl) 0 0;
+  padding: 20px 20px 32px;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  animation: slideUp 0.25s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle { width: 36px; height: 4px; background: var(--surface3); border-radius: 2px; margin: 0 auto 16px; }
+.modal-title { font-family: 'Fraunces', serif; font-size: 22px; margin-bottom: 16px; }
+.modal-footer { display: flex; gap: 10px; margin-top: 16px; }
+
+.scenario-list { display: flex; flex-direction: column; gap: 8px; }
+.scenario-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.scenario-item:hover { background: var(--green-light); }
+.scenario-name { font-weight: 600; font-size: 14px; flex: 1; }
+.scenario-meta { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+.notice {
+  border-radius: var(--r);
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-bottom: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.notice-green { background: var(--green-light); color: var(--green); border: 1px solid var(--green-mid); }
+.notice-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #E8C870; }
+
+@media (min-width: 600px) {
+  main { max-width: 640px; margin: 0 auto; padding: 28px 24px 100px; }
+  header { padding: 18px 32px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">fit<em>calc</em></div>
+    <div class="logo-tag">Calculadora de Marmitas</div>
+  </div>
+</header>
+
+<main>
+
+  <div class="page active" id="page-ing">
+    <div class="page-head">
+      <div class="page-title">Ingredientes</div>
+      <div class="page-sub">Cadastre os ingredientes com preço e macros por 100g</div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Lista de ingredientes</span>
+        <button class="btn btn-primary" onclick="openModal('modal-ing')">+ Adicionar</button>
+      </div>
+      <div class="ing-list" id="ing-list"></div>
+      <div id="ing-empty" style="text-align:center;padding:28px 0;color:var(--text3);font-size:14px;display:none;">
+        Nenhum ingrediente ainda.<br>Clique em <strong>+ Adicionar</strong> para começar.
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-custos">
+    <div class="page-head">
+      <div class="page-title">Custos Fixos</div>
+      <div class="page-sub">Defina cada custo operacional unitário</div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Custos por marmita</span>
+        <button class="btn btn-ghost" style="font-size:12px;" onclick="openModal('modal-custo')">+ Novo custo</button>
+      </div>
+      <div id="cost-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Custos fixos mensais</span>
+        <button class="btn btn-ghost" style="font-size:12px;" onclick="openModal('modal-custo-fixo')">+ Novo</button>
+      </div>
+      <div id="cost-fixo-list"></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-montagem">
+    <div class="page-head">
+      <div class="page-title">Montar Marmita</div>
+      <div class="page-sub">Selecione ingredientes e defina as porções</div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Ingredientes da marmita</span>
+        <button class="btn btn-ghost" style="font-size:12px;" onclick="openModal('modal-add-ing-marmita')">+ Adicionar</button>
+      </div>
+      <div id="marmita-ing-list">
+        <div style="text-align:center;padding:24px 0;color:var(--text3);font-size:14px;" id="marmita-empty">
+          Adicione ingredientes à marmita padrão.
+        </div>
+      </div>
+    </div>
+    <div class="card" id="marmita-result-card" style="display:none;">
+      <div class="card-title" style="margin-bottom:14px;">Composição da marmita</div>
+      <div class="result-grid">
+        <div class="result-card"><div class="result-label">Calorias</div><div class="result-value" id="m-kcal">—</div></div>
+        <div class="result-card"><div class="result-label">Custo insumos</div><div class="result-value" id="m-custo">—</div></div>
+      </div>
+      <div class="ing-macros" style="justify-content:center;gap:10px;">
+        <span class="macro-pill pill-p" id="m-prot">Prot: —</span>
+        <span class="macro-pill pill-c" id="m-carb">Carb: —</span>
+        <span class="macro-pill pill-g" id="m-gord">Gord: —</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-cenario">
+    <div class="page-head">
+      <div class="page-title">Cenários</div>
+      <div class="page-sub">Simule volumes, preços e projeções de lucro</div>
+    </div>
+    <div class="fase-toggle">
+      <button class="fase-btn active" id="fase1-btn" onclick="setFase(1)">
+        <div class="fase-btn-title">Fase 1</div>
+        <div class="fase-btn-sub">3 sócios produzem</div>
+      </button>
+      <button class="fase-btn" id="fase2-btn" onclick="setFase(2)">
+        <div class="fase-btn-title">Fase 2</div>
+        <div class="fase-btn-sub">Com funcionários</div>
+      </button>
+    </div>
+    <div class="notice notice-green" id="fase-notice">
+      <span>🌱</span>
+      <span>Fase inicial: os 3 sócios produzem. Custo de mão de obra = R$ 0.</span>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">Parâmetros de volume</div>
+      <div class="slider-block">
+        <div class="slider-header"><span class="slider-label">Marmitas vendidas / dia</span><span class="slider-value" id="sv-qtd">40</span></div>
+        <input type="range" min="5" max="200" step="1" value="40" id="sl-qtd" oninput="calcCenario()">
+      </div>
+      <div class="slider-block">
+        <div class="slider-header"><span class="slider-label">Preço de venda (R$)</span><span class="slider-value" id="sv-preco">R$ 22</span></div>
+        <input type="range" min="12" max="45" step="1" value="22" id="sl-preco" oninput="calcCenario()">
+      </div>
+      <div class="slider-block">
+        <div class="slider-header"><span class="slider-label">Dias trabalhados / mês</span><span class="slider-value" id="sv-dias">22</span></div>
+        <input type="range" min="15" max="26" step="1" value="22" id="sl-dias" oninput="calcCenario()">
+      </div>
+      <div class="slider-block">
+        <div class="slider-header"><span class="slider-label">% de assinantes (plano)</span><span class="slider-value" id="sv-assin">40%</span></div>
+        <input type="range" min="0" max="100" step="5" value="40" id="sl-assin" oninput="calcCenario()">
+      </div>
+      <div id="func-block" style="display:none;">
+        <div class="slider-block">
+          <div class="slider-header"><span class="slider-label">Funcionários contratados</span><span class="slider-value" id="sv-func">2</span></div>
+          <input type="range" min="1" max="6" step="1" value="2" id="sl-func" oninput="calcCenario()">
+        </div>
+        <div class="slider-block">
+          <div class="slider-header"><span class="slider-label">Salário médio por func. (R$)</span><span class="slider-value" id="sv-salario">R$ 1.600</span></div>
+          <input type="range" min="1000" max="3500" step="100" value="1600" id="sl-salario" oninput="calcCenario()">
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">Resultado mensal</div>
+      <div class="result-grid">
+        <div class="result-card"><div class="result-label">Faturamento</div><div class="result-value" id="r-fat">—</div></div>
+        <div class="result-card highlight"><div class="result-label">Lucro líquido</div><div class="result-value" id="r-lucro">—</div></div>
+        <div class="result-card"><div class="result-label">Custo insumos</div><div class="result-value" id="r-ins">—</div></div>
+        <div class="result-card"><div class="result-label">Custo fixo total</div><div class="result-value" id="r-fixo">—</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">Distribuição da receita</div>
+      <div class="bar-chart">
+        <div class="bar-item">
+          <div class="bar-label-row"><span>Insumos</span><span id="bp-ins">—</span></div>
+          <div class="bar-track"><div class="bar-fill" id="b-ins" style="background:#C85050;"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label-row"><span>Custos fixos / entrega / emb.</span><span id="bp-fix">—</span></div>
+          <div class="bar-track"><div class="bar-fill" id="b-fix" style="background:#C8901A;"></div></div>
+        </div>
+        <div class="bar-item" id="bar-mo-wrap" style="display:none;">
+          <div class="bar-label-row"><span>Mão de obra</span><span id="bp-mo">—</span></div>
+          <div class="bar-track"><div class="bar-fill" id="b-mo" style="background:#7A6A50;"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label-row"><span>Lucro líquido</span><span id="bp-luc">—</span></div>
+          <div class="bar-track"><div class="bar-fill" id="b-luc" style="background:#3A7A20;"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">Detalhamento de custos</div>
+      <div class="breakdown" id="breakdown-detail"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">Indicadores</div>
+      <div id="indicadores"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:14px;">
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="openSaveModal()">💾 Salvar cenário</button>
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="openModal('modal-scenarios')">📂 Carregar</button>
+    </div>
+  </div>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="bnav-btn active" id="bn-ing" onclick="showPage('ing')">
+    <span class="bnav-icon">🥬</span>Ingredientes
+  </button>
+  <button class="bnav-btn" id="bn-custos" onclick="showPage('custos')">
+    <span class="bnav-icon">🧾</span>Custos
+  </button>
+  <button class="bnav-btn" id="bn-montagem" onclick="showPage('montagem')">
+    <span class="bnav-icon">🍱</span>Marmita
+  </button>
+  <button class="bnav-btn" id="bn-cenario" onclick="showPage('cenario')">
+    <span class="bnav-icon">📊</span>Cenário
+  </button>
+</nav>
+
+<!-- Modal: novo ingrediente -->
+<div class="modal-backdrop" id="modal-ing">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-ing-title">Novo Ingrediente</div>
+    <input type="hidden" id="ing-edit-id">
+    <div class="field"><label class="field-label">Nome</label><input type="text" id="ing-nome" placeholder="Ex: Frango grelhado"></div>
+    <div class="field"><label class="field-label">Categoria</label>
+      <select id="ing-cat">
+        <option value="proteina">Proteína</option>
+        <option value="carboidrato">Carboidrato</option>
+        <option value="gordura">Gordura saudável</option>
+        <option value="legume">Legume / Vegetal</option>
+        <option value="outro">Outro</option>
+      </select>
+    </div>
+    <div class="grid2">
+      <div class="field"><label class="field-label">Custo (R$) por 100g</label><input type="number" id="ing-preco" placeholder="0.00" step="0.01" min="0"></div>
+      <div class="field"><label class="field-label">Porção padrão (g)</label><input type="number" id="ing-porcao" placeholder="100" step="1" min="1"></div>
+    </div>
+    <div class="card-title" style="margin:8px 0 10px;">Macros por 100g</div>
+    <div class="grid3">
+      <div class="field"><label class="field-label">Prot (g)</label><input type="number" id="ing-prot" placeholder="0" step="0.1" min="0"></div>
+      <div class="field"><label class="field-label">Carb (g)</label><input type="number" id="ing-carb" placeholder="0" step="0.1" min="0"></div>
+      <div class="field"><label class="field-label">Gord (g)</label><input type="number" id="ing-gord" placeholder="0" step="0.1" min="0"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeModal('modal-ing')">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="saveIngrediente()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: novo custo por marmita -->
+<div class="modal-backdrop" id="modal-custo">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Novo Custo por Marmita</div>
+    <input type="hidden" id="custo-edit-id">
+    <div class="field"><label class="field-label">Nome do custo</label><input type="text" id="custo-nome" placeholder="Ex: Embalagem, Lacre, etc."></div>
+    <div class="field"><label class="field-label">Valor por marmita (R$)</label><input type="number" id="custo-valor" placeholder="0.00" step="0.01" min="0"></div>
+    <div class="field"><label class="field-label">Observação (opcional)</label><input type="text" id="custo-obs" placeholder="Ex: bandeja + tampa"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeModal('modal-custo')">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="saveCusto()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: novo custo fixo mensal -->
+<div class="modal-backdrop" id="modal-custo-fixo">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Novo Custo Fixo Mensal</div>
+    <input type="hidden" id="fixo-edit-id">
+    <div class="field"><label class="field-label">Nome</label><input type="text" id="fixo-nome" placeholder="Ex: Gás, Internet, Marketing..."></div>
+    <div class="field"><label class="field-label">Valor mensal (R$)</label><input type="number" id="fixo-valor" placeholder="0.00" step="0.01" min="0"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeModal('modal-custo-fixo')">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="saveFixo()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: adicionar ingrediente à marmita -->
+<div class="modal-backdrop" id="modal-add-ing-marmita">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Adicionar à Marmita</div>
+    <div class="field"><label class="field-label">Ingrediente</label><select id="marmita-ing-sel"></select></div>
+    <div class="field"><label class="field-label">Quantidade (g)</label><input type="number" id="marmita-ing-g" placeholder="100" step="1" min="1"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeModal('modal-add-ing-marmita')">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="addIngMarmita()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: salvar cenário -->
+<div class="modal-backdrop" id="modal-save-scenario">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Salvar Cenário</div>
+    <div class="field"><label class="field-label">Nome do cenário</label><input type="text" id="scenario-name-input" placeholder="Ex: Conservador, Agressivo..."></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeModal('modal-save-scenario')">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="saveScenario()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: carregar cenário -->
+<div class="modal-backdrop" id="modal-scenarios">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Cenários Salvos</div>
+    <div class="scenario-list" id="scenario-list">
+      <div style="text-align:center;padding:24px 0;color:var(--text3);font-size:14px;">Nenhum cenário salvo ainda.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-full" onclick="closeModal('modal-scenarios')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let state = {
+  ingredientes: [],
+  custosVarPorMarmita: [],
+  custosFixosMensais: [],
+  marmitaIngredientes: [],
+  cenarios: [],
+  fase: 1
+};
+
+function initDefaults() {
+  if (state.ingredientes.length === 0) {
+    state.ingredientes = [
+      {id:uid(), nome:'Frango grelhado', cat:'proteina', precoPor100g:3.20, porcaoG:150, prot:31, carb:0, gord:3.6},
+      {id:uid(), nome:'Arroz integral', cat:'carboidrato', precoPor100g:0.60, porcaoG:100, prot:2.6, carb:28, gord:0.9},
+      {id:uid(), nome:'Batata-doce', cat:'carboidrato', precoPor100g:0.80, porcaoG:120, prot:1.6, carb:20, gord:0.1},
+      {id:uid(), nome:'Brócolis', cat:'legume', precoPor100g:0.70, porcaoG:80, prot:2.8, carb:7, gord:0.4},
+      {id:uid(), nome:'Atum em água', cat:'proteina', precoPor100g:2.50, porcaoG:100, prot:26, carb:0, gord:1},
+      {id:uid(), nome:'Azeite de oliva', cat:'gordura', precoPor100g:5.00, porcaoG:10, prot:0, carb:0, gord:100},
+    ];
+  }
+  if (state.custosVarPorMarmita.length === 0) {
+    state.custosVarPorMarmita = [
+      {id:uid(), nome:'Embalagem (bandeja + tampa)', valor:1.20, obs:''},
+      {id:uid(), nome:'Lacre / selo', valor:0.15, obs:''},
+      {id:uid(), nome:'Entrega média por marmita', valor:1.80, obs:'motoboy parceiro'},
+      {id:uid(), nome:'Gás (rateio por marmita)', valor:0.40, obs:''},
+    ];
+  }
+  if (state.custosFixosMensais.length === 0) {
+    state.custosFixosMensais = [
+      {id:uid(), nome:'Internet / telefone', valor:120},
+      {id:uid(), nome:'Marketing / anúncios', valor:280},
+      {id:uid(), nome:'Sistema / app / domínio', valor:80},
+      {id:uid(), nome:'Reserva / imprevistos (fundo)', valor:200},
+    ];
+  }
+}
+
+function uid() { return Math.random().toString(36).slice(2,9); }
+function R(v) { return 'R$ ' + parseFloat(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function N(v, dec=0) { return parseFloat(v).toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}); }
+function saveState() { try { localStorage.setItem('fitcalc', JSON.stringify(state)); } catch(e){} }
+function loadState() { try { const s = localStorage.getItem('fitcalc'); if (s) state = JSON.parse(s); } catch(e){} }
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('bn-'+id).classList.add('active');
+  if (id === 'cenario') calcCenario();
+  if (id === 'montagem') renderMarmitaIngSel();
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-add-ing-marmita') renderMarmitaIngSel();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-backdrop').forEach(bd => {
+  bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+});
+
+function renderIngredientes() {
+  const list = document.getElementById('ing-list');
+  const empty = document.getElementById('ing-empty');
+  if (state.ingredientes.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  const catLabel = {proteina:'Proteína', carboidrato:'Carboidrato', gordura:'Gordura', legume:'Legume/Vegetal', outro:'Outro'};
+  list.innerHTML = state.ingredientes.map(ing => {
+    const kcal = Math.round((ing.prot*4 + ing.carb*4 + ing.gord*9) * ing.porcaoG / 100);
+    const custoPorcao = ing.precoPor100g * ing.porcaoG / 100;
+    return `<div class="ing-row">
+      <div>
+        <div class="ing-name">${ing.nome} <span style="font-size:11px;font-weight:400;color:var(--text3);">(${catLabel[ing.cat]||ing.cat})</span></div>
+        <div class="ing-macros">
+          <span class="macro-pill pill-p">P: ${(ing.prot*ing.porcaoG/100).toFixed(1)}g</span>
+          <span class="macro-pill pill-c">C: ${(ing.carb*ing.porcaoG/100).toFixed(1)}g</span>
+          <span class="macro-pill pill-g">G: ${(ing.gord*ing.porcaoG/100).toFixed(1)}g</span>
+          <span class="macro-pill pill-kcal">${kcal} kcal</span>
+        </div>
+        <div class="ing-price">${R(custoPorcao)} / porção (${ing.porcaoG}g)</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <button class="btn-del" onclick="editIngrediente('${ing.id}')" style="font-size:14px;">✏️</button>
+        <button class="btn-del" onclick="deleteIngrediente('${ing.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openModalIng() {
+  document.getElementById('ing-edit-id').value = '';
+  document.getElementById('modal-ing-title').textContent = 'Novo Ingrediente';
+  ['ing-nome','ing-preco','ing-porcao','ing-prot','ing-carb','ing-gord'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ing-cat').value = 'proteina';
+  openModal('modal-ing');
+}
+
+function editIngrediente(id) {
+  const ing = state.ingredientes.find(i => i.id === id);
+  if (!ing) return;
+  document.getElementById('ing-edit-id').value = id;
+  document.getElementById('modal-ing-title').textContent = 'Editar Ingrediente';
+  document.getElementById('ing-nome').value = ing.nome;
+  document.getElementById('ing-cat').value = ing.cat;
+  document.getElementById('ing-preco').value = ing.precoPor100g;
+  document.getElementById('ing-porcao').value = ing.porcaoG;
+  document.getElementById('ing-prot').value = ing.prot;
+  document.getElementById('ing-carb').value = ing.carb;
+  document.getElementById('ing-gord').value = ing.gord;
+  openModal('modal-ing');
+}
+
+function saveIngrediente() {
+  const nome = document.getElementById('ing-nome').value.trim();
+  if (!nome) { alert('Digite o nome do ingrediente.'); return; }
+  const obj = {
+    id: document.getElementById('ing-edit-id').value || uid(),
+    nome, cat: document.getElementById('ing-cat').value,
+    precoPor100g: parseFloat(document.getElementById('ing-preco').value)||0,
+    porcaoG: parseFloat(document.getElementById('ing-porcao').value)||100,
+    prot: parseFloat(document.getElementById('ing-prot').value)||0,
+    carb: parseFloat(document.getElementById('ing-carb').value)||0,
+    gord: parseFloat(document.getElementById('ing-gord').value)||0,
+  };
+  const idx = state.ingredientes.findIndex(i => i.id === obj.id);
+  if (idx >= 0) state.ingredientes[idx] = obj; else state.ingredientes.push(obj);
+  saveState(); renderIngredientes(); closeModal('modal-ing');
+}
+
+function deleteIngrediente(id) {
+  if (!confirm('Remover ingrediente?')) return;
+  state.ingredientes = state.ingredientes.filter(i => i.id !== id);
+  state.marmitaIngredientes = state.marmitaIngredientes.filter(m => m.ingId !== id);
+  saveState(); renderIngredientes(); renderMarmita();
+}
+
+function renderCustos() {
+  document.getElementById('cost-list').innerHTML = state.custosVarPorMarmita.map(c => `
+    <div class="cost-row">
+      <div style="flex:1;"><div class="cost-name">${c.nome}</div>${c.obs?`<div class="cost-unit">${c.obs}</div>`:''}</div>
+      <div class="cost-input-wrap"><span class="cost-prefix">R$</span>
+        <input class="cost-input" type="number" step="0.01" min="0" value="${c.valor.toFixed(2)}" onchange="updateCustoVar('${c.id}',this.value)">
+      </div>
+      <button class="btn-del" onclick="deleteCustoVar('${c.id}')">✕</button>
+    </div>`).join('');
+  document.getElementById('cost-fixo-list').innerHTML = state.custosFixosMensais.map(c => `
+    <div class="cost-row">
+      <div style="flex:1;"><div class="cost-name">${c.nome}</div></div>
+      <div class="cost-input-wrap"><span class="cost-prefix">R$</span>
+        <input class="cost-input" type="number" step="0.01" min="0" value="${c.valor.toFixed(2)}" onchange="updateFixo('${c.id}',this.value)">
+      </div>
+      <button class="btn-del" onclick="deleteFixo('${c.id}')">✕</button>
+    </div>`).join('');
+}
+
+function updateCustoVar(id,val){const c=state.custosVarPorMarmita.find(x=>x.id===id);if(c)c.valor=parseFloat(val)||0;saveState();}
+function deleteCustoVar(id){state.custosVarPorMarmita=state.custosVarPorMarmita.filter(x=>x.id!==id);saveState();renderCustos();}
+function updateFixo(id,val){const c=state.custosFixosMensais.find(x=>x.id===id);if(c)c.valor=parseFloat(val)||0;saveState();}
+function deleteFixo(id){state.custosFixosMensais=state.custosFixosMensais.filter(x=>x.id!==id);saveState();renderCustos();}
+
+function saveCusto() {
+  const nome = document.getElementById('custo-nome').value.trim();
+  if (!nome) { alert('Digite o nome.'); return; }
+  const id = document.getElementById('custo-edit-id').value || uid();
+  const obj = {id, nome, valor:parseFloat(document.getElementById('custo-valor').value)||0, obs:document.getElementById('custo-obs').value.trim()};
+  const idx = state.custosVarPorMarmita.findIndex(x=>x.id===id);
+  if (idx>=0) state.custosVarPorMarmita[idx]=obj; else state.custosVarPorMarmita.push(obj);
+  document.getElementById('custo-edit-id').value='';
+  ['custo-nome','custo-valor','custo-obs'].forEach(i=>document.getElementById(i).value='');
+  saveState(); renderCustos(); closeModal('modal-custo');
+}
+
+function saveFixo() {
+  const nome = document.getElementById('fixo-nome').value.trim();
+  if (!nome) { alert('Digite o nome.'); return; }
+  const id = document.getElementById('fixo-edit-id').value || uid();
+  const obj = {id, nome, valor:parseFloat(document.getElementById('fixo-valor').value)||0};
+  const idx = state.custosFixosMensais.findIndex(x=>x.id===id);
+  if (idx>=0) state.custosFixosMensais[idx]=obj; else state.custosFixosMensais.push(obj);
+  document.getElementById('fixo-edit-id').value='';
+  ['fixo-nome','fixo-valor'].forEach(i=>document.getElementById(i).value='');
+  saveState(); renderCustos(); closeModal('modal-custo-fixo');
+}
+
+function renderMarmitaIngSel() {
+  document.getElementById('marmita-ing-sel').innerHTML = state.ingredientes.map(i=>`<option value="${i.id}">${i.nome}</option>`).join('');
+  document.getElementById('marmita-ing-g').value='';
+}
+
+function addIngMarmita() {
+  const ingId = document.getElementById('marmita-ing-sel').value;
+  if (!ingId) return;
+  const g = parseFloat(document.getElementById('marmita-ing-g').value)||100;
+  const existing = state.marmitaIngredientes.find(m=>m.ingId===ingId);
+  if (existing) existing.g=g; else state.marmitaIngredientes.push({id:uid(),ingId,g});
+  saveState(); renderMarmita(); closeModal('modal-add-ing-marmita');
+}
+
+function renderMarmita() {
+  const list = document.getElementById('marmita-ing-list');
+  const empty = document.getElementById('marmita-empty');
+  const rc = document.getElementById('marmita-result-card');
+  if (state.marmitaIngredientes.length===0) {
+    list.innerHTML=''; if(empty)empty.style.display='block'; rc.style.display='none'; return;
+  }
+  if(empty)empty.style.display='none'; rc.style.display='block';
+  let tp=0,tc=0,tg=0,custo=0;
+  list.innerHTML = state.marmitaIngredientes.map(m=>{
+    const ing=state.ingredientes.find(i=>i.id===m.ingId); if(!ing)return'';
+    const f=m.g/100; const p=ing.prot*f,c=ing.carb*f,g=ing.gord*f,cu=ing.precoPor100g*f;
+    tp+=p;tc+=c;tg+=g;custo+=cu;
+    return `<div class="cost-row">
+      <div style="flex:1;"><div class="cost-name">${ing.nome}</div>
+        <div class="ing-macros" style="margin-top:3px;">
+          <span class="macro-pill pill-p">${p.toFixed(1)}g P</span>
+          <span class="macro-pill pill-c">${c.toFixed(1)}g C</span>
+          <span class="macro-pill pill-g">${g.toFixed(1)}g G</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="number" min="1" step="1" value="${m.g}" style="width:64px;text-align:right;font-family:'DM Mono',monospace;font-size:13px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);"
+          onchange="updateMarmitaG('${m.id}',this.value)">
+        <span style="font-size:11px;color:var(--text3);">g</span>
+        <button class="btn-del" onclick="removeMarmitaIng('${m.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+  const kcal=Math.round(tp*4+tc*4+tg*9);
+  document.getElementById('m-kcal').textContent=kcal+' kcal';
+  document.getElementById('m-custo').textContent=R(custo);
+  document.getElementById('m-prot').textContent='Prot: '+tp.toFixed(1)+'g';
+  document.getElementById('m-carb').textContent='Carb: '+tc.toFixed(1)+'g';
+  document.getElementById('m-gord').textContent='Gord: '+tg.toFixed(1)+'g';
+}
+
+function updateMarmitaG(id,val){const m=state.marmitaIngredientes.find(x=>x.id===id);if(m)m.g=parseFloat(val)||100;saveState();renderMarmita();}
+function removeMarmitaIng(id){state.marmitaIngredientes=state.marmitaIngredientes.filter(x=>x.id!==id);saveState();renderMarmita();}
+
+function setFase(f) {
+  state.fase=f;
+  document.getElementById('fase1-btn').classList.toggle('active',f===1);
+  document.getElementById('fase2-btn').classList.toggle('active',f===2);
+  document.getElementById('func-block').style.display=f===2?'block':'none';
+  document.getElementById('bar-mo-wrap').style.display=f===2?'block':'none';
+  const n=document.getElementById('fase-notice');
+  if(f===1){n.className='notice notice-green';n.innerHTML='<span>🌱</span><span>Fase inicial: os 3 sócios produzem. Custo de mão de obra = R$ 0.</span>';}
+  else{n.className='notice notice-amber';n.innerHTML='<span>⚡</span><span>Fase de crescimento: inclui salário + encargos dos funcionários contratados.</span>';}
+  calcCenario();
+}
+
+function calcCenario() {
+  const qtd=+document.getElementById('sl-qtd').value;
+  const preco=+document.getElementById('sl-preco').value;
+  const dias=+document.getElementById('sl-dias').value;
+  const assin=+document.getElementById('sl-assin').value/100;
+  const nFunc=+document.getElementById('sl-func').value;
+  const sal=+document.getElementById('sl-salario').value;
+  document.getElementById('sv-qtd').textContent=qtd;
+  document.getElementById('sv-preco').textContent='R$ '+N(preco);
+  document.getElementById('sv-dias').textContent=dias;
+  document.getElementById('sv-assin').textContent=N(assin*100)+'%';
+  document.getElementById('sv-func').textContent=nFunc;
+  document.getElementById('sv-salario').textContent='R$ '+N(sal);
+  const mMes=qtd*dias, fat=mMes*preco;
+  let custoIns=0;
+  if(state.marmitaIngredientes.length>0){
+    state.marmitaIngredientes.forEach(m=>{const ing=state.ingredientes.find(i=>i.id===m.ingId);if(ing)custoIns+=ing.precoPor100g*m.g/100;});
+  } else { custoIns=preco*0.40; }
+  const totalIns=mMes*custoIns;
+  const custoVarUnit=state.custosVarPorMarmita.reduce((a,c)=>a+c.valor,0);
+  const totalVar=mMes*custoVarUnit;
+  const totalFixo=state.custosFixosMensais.reduce((a,c)=>a+c.valor,0);
+  const mo=state.fase===2?nFunc*sal*1.35:0;
+  const totalCustos=totalIns+totalVar+totalFixo+mo;
+  const lucro=fat-totalCustos;
+  const margem=fat>0?(lucro/fat)*100:0;
+  document.getElementById('r-fat').textContent=R(fat);
+  document.getElementById('r-lucro').textContent=R(lucro);
+  document.getElementById('r-ins').textContent=R(totalIns);
+  document.getElementById('r-fixo').textContent=R(totalCustos-totalIns);
+  const rc=document.getElementById('r-lucro').closest('.result-card');
+  rc.className='result-card '+(lucro<0?'danger':lucro<fat*0.1?'warn':'highlight');
+  function setBar(bId,pId,pct){
+    const w=Math.min(100,Math.max(0,pct));
+    document.getElementById(bId).style.width=w+'%';
+    document.getElementById(bId).textContent=w>4?N(pct,0)+'%':'';
+    document.getElementById(pId).textContent=N(pct,1)+'%';
+  }
+  const iP=fat>0?(totalIns/fat)*100:0;
+  const fP=fat>0?((totalVar+totalFixo)/fat)*100:0;
+  const mP=fat>0?(mo/fat)*100:0;
+  const lP=fat>0?Math.max(0,(lucro/fat)*100):0;
+  setBar('b-ins','bp-ins',iP); setBar('b-fix','bp-fix',fP);
+  setBar('b-mo','bp-mo',mP); setBar('b-luc','bp-luc',lP);
+  const rows=[['Insumos (ingredientes)',R(totalIns)],
+    ...state.custosVarPorMarmita.map(c=>[c.nome,R(mMes*c.valor)]),
+    ...state.custosFixosMensais.map(c=>[c.nome,R(c.valor)])];
+  if(state.fase===2)rows.push([`Mão de obra (${nFunc} func. + enc.)`,R(mo)]);
+  rows.push(['TOTAL DE CUSTOS',R(totalCustos)]);
+  document.getElementById('breakdown-detail').innerHTML=rows.map((r,i)=>`
+    <div class="breakdown-row" ${i===rows.length-1?'style="font-weight:600;"':''}>
+      <span class="bd-label">${r[0]}</span><span class="bd-value">${r[1]}</span>
+    </div>`).join('');
+  const pe=preco-custoIns-custoVarUnit;
+  const pontoeq=pe>0?Math.ceil((totalFixo+mo)/pe):'∞';
+  const lucroSocio=lucro>0?lucro/3:0;
+  const recAssin=mMes*assin*preco*0.92;
+  const tagM=lucro<0?'<span class="tag tag-bad">negativo</span>':margem<15?'<span class="tag tag-warn">baixo</span>':'<span class="tag tag-ok">saudável</span>';
+  const tagP=typeof pontoeq==='number'&&pontoeq>mMes?'<span class="tag tag-bad">acima do volume</span>':'<span class="tag tag-ok">dentro do volume</span>';
+  document.getElementById('indicadores').innerHTML=`<div class="breakdown">
+    <div class="breakdown-row"><span class="bd-label">Margem líquida</span><span class="bd-value">${N(margem,1)}% ${tagM}</span></div>
+    <div class="breakdown-row"><span class="bd-label">Ponto de equilíbrio (marmitas/mês)</span><span class="bd-value">${typeof pontoeq==='number'?N(pontoeq):pontoeq} ${tagP}</span></div>
+    <div class="breakdown-row"><span class="bd-label">Receita estimada de assinantes</span><span class="bd-value">${R(recAssin)}</span></div>
+    <div class="breakdown-row"><span class="bd-label">Custo unitário total por marmita</span><span class="bd-value">${R(custoIns+custoVarUnit)}</span></div>
+    <div class="breakdown-row"><span class="bd-label">Lucro por sócio (÷ 3)</span><span class="bd-value">${R(lucroSocio)}</span></div>
+  </div>`;
+}
+
+function openSaveModal(){document.getElementById('scenario-name-input').value='';openModal('modal-save-scenario');}
+function saveScenario(){
+  const name=document.getElementById('scenario-name-input').value.trim();
+  if(!name){alert('Digite um nome.');return;}
+  state.cenarios.push({id:uid(),name,date:new Date().toLocaleDateString('pt-BR'),
+    qtd:document.getElementById('sl-qtd').value,preco:document.getElementById('sl-preco').value,
+    dias:document.getElementById('sl-dias').value,assin:document.getElementById('sl-assin').value,
+    fase:state.fase,func:document.getElementById('sl-func').value,salario:document.getElementById('sl-salario').value});
+  saveState();closeModal('modal-save-scenario');renderScenarios();
+}
+function renderScenarios(){
+  const list=document.getElementById('scenario-list');
+  if(state.cenarios.length===0){list.innerHTML='<div style="text-align:center;padding:24px 0;color:var(--text3);font-size:14px;">Nenhum cenário salvo ainda.</div>';return;}
+  list.innerHTML=state.cenarios.slice().reverse().map(s=>`
+    <div class="scenario-item">
+      <div style="flex:1;" onclick="loadScenario('${s.id}')">
+        <div class="scenario-name">${s.name}</div>
+        <div class="scenario-meta">${s.date} · ${s.qtd} marm/dia · R$ ${s.preco}</div>
+      </div>
+      <button class="btn-del" onclick="deleteScenario('${s.id}')">✕</button>
+    </div>`).join('');
+}
+function loadScenario(id){
+  const s=state.cenarios.find(x=>x.id===id);if(!s)return;
+  document.getElementById('sl-qtd').value=s.qtd;document.getElementById('sl-preco').value=s.preco;
+  document.getElementById('sl-dias').value=s.dias;document.getElementById('sl-assin').value=s.assin;
+  document.getElementById('sl-func').value=s.func;document.getElementById('sl-salario').value=s.salario;
+  setFase(s.fase||1);closeModal('modal-scenarios');calcCenario();
+}
+function deleteScenario(id){state.cenarios=state.cenarios.filter(x=>x.id!==id);saveState();renderScenarios();}
+
+loadState(); initDefaults(); renderIngredientes(); renderCustos(); renderMarmita(); renderScenarios(); calcCenario();
+document.querySelector('[onclick="openModal(\'modal-ing\')"]').setAttribute('onclick','openModalIng()');
+</script>
+</body>
+</html>
